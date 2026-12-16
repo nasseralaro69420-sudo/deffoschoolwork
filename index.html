@@ -1,0 +1,198 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameHub</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#10111b;color:white;font-family:Arial}
+header {padding:22px 7%;background:#191b29;font-size:25px;font-weight:bold;color:#9288ff}
+.hero {text-align:center;padding:45px 15px}
+h1 {font-size:38px}
+input {padding:15px;width:90%;max-width:450px;border-radius:10px;border:0;background:#292b40;color:white;font-size:16px}
+.categories {display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px}
+button {padding:12px 18px;border:0;border-radius:8px;background:#383653;color:white;cursor:pointer;margin:5px}
+button:hover {background:#7468ef}
+.games {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;padding:25px 7%}
+.card {background:#1c1e2d;padding:22px;border-radius:14px;cursor:pointer;border:1px solid #303246}
+.card:hover {border-color:#9288ff}
+.thumb {font-size:45px}
+.card p {color:#aaa}
+#gameArea {display:none;text-align:center;margin:20px 7%;padding:30px;background:#1c1e2d;border-radius:15px}
+#gameArea button {background:#7468ef}
+footer {text-align:center;padding:30px;color:#888}
+</style>
+</head>
+<body>
+
+
+<header>GameHub</header>
+
+
+<section class="hero">
+<h1>Find your next game.</h1>
+<p>Discover something fun to play.</p>
+<input id="search" placeholder="Search games..." oninput="filterGames()">
+</section>
+
+
+<div class="categories">
+<button onclick="showCategory('All')">All</button>
+<button onclick="showCategory('Arcade')">Arcade</button>
+<button onclick="showCategory('Puzzle')">Puzzle</button>
+<button onclick="showCategory('Sports')">Sports</button>
+</div>
+
+
+<h2 style="padding-left:7%">Popular games</h2>
+
+
+<section class="games" id="games">
+<div class="card" data-category="Arcade" onclick="play('click')">
+<div class="thumb">🎯</div>
+<h3>Click Challenge</h3>
+<p>Click as fast as you can!</p>
+</div>
+
+
+<div class="card" data-category="Puzzle" onclick="play('guess')">
+<div class="thumb">🔢</div>
+<h3>Number Guess</h3>
+<p>Find the secret number.</p>
+</div>
+
+
+<div class="card" data-category="Arcade" onclick="play('reaction')">
+<div class="thumb">⚡</div>
+<h3>Reaction Test</h3>
+<p>Test your reaction speed.</p>
+</div>
+
+
+<div class="card" data-category="Sports" onclick="play('football')">
+<div class="thumb">⚽</div>
+<h3>Football Quiz</h3>
+<p>Test your football knowledge.</p>
+</div>
+</section>
+
+
+<section id="gameArea">
+<h2 id="gameTitle"></h2>
+<div id="gameContent"></div>
+<br>
+<button onclick="closeGame()">Back to games</button>
+</section>
+
+
+<footer>GameHub © 2026</footer>
+
+
+<script>
+let secret = Math.floor(Math.random()*10)+1;
+let clicks = 0;
+let startTime;
+
+
+function filterGames() {
+let q = document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.card').forEach(card => {
+card.style.display = card.innerText.toLowerCase().includes(q) ? '' : 'none';
+});
+}
+
+
+function showCategory(category) {
+document.querySelectorAll('.card').forEach(card => {
+card.style.display = category === 'All' || card.dataset.category === category ? '' : 'none';
+});
+document.getElementById('search').value = '';
+}
+
+
+function play(game) {
+let area = document.getElementById('gameArea');
+let title = document.getElementById('gameTitle');
+let content = document.getElementById('gameContent');
+area.style.display = 'block';
+content.innerHTML = '';
+
+
+if(game === 'click') {
+title.innerText = 'Click Challenge';
+clicks = 0;
+content.innerHTML = '<h3 id="score">Clicks: 0</h3><button id="clicker">CLICK ME!</button><p>Get as many clicks as possible!</p>';
+document.getElementById('clicker').onclick = () => {
+clicks++;
+document.getElementById('score').innerText = 'Clicks: '+clicks;
+};
+}
+
+
+if(game === 'guess') {
+secret = Math.floor(Math.random()*10)+1;
+title.innerText = 'Number Guess';
+content.innerHTML = '<p>Guess a number from 1 to 10</p><input id="guessInput" type="number" min="1" max="10"><button onclick="checkGuess()">Guess</button><p id="guessResult"></p>';
+}
+
+
+if(game === 'reaction') {
+title.innerText = 'Reaction Test';
+content.innerHTML = '<p id="reactionText">Press start and wait for green!</p><button onclick="startReaction()">Start</button>';
+}
+
+
+if(game === 'football') {
+title.innerText = 'Football Quiz';
+content.innerHTML = '<h3>Which club plays at the Emirates Stadium?</h3><button onclick="footballAnswer(true)">Arsenal</button><button onclick="footballAnswer(false)">Chelsea</button><p id="footballResult"></p>';
+}
+
+
+area.scrollIntoView({behavior:'smooth'});
+}
+
+
+function checkGuess() {
+let n = Number(document.getElementById('guessInput').value);
+let result = document.getElementById('guessResult');
+if(n === secret) result.innerText = 'Correct! You got it!';
+else if(n < 1 || n > 10) result.innerText = 'Choose a number from 1 to 10!';
+else result.innerText = n < secret ? 'Too low! Try again.' : 'Too high! Try again.';
+}
+
+
+function startReaction() {
+let text = document.getElementById('reactionText');
+text.innerText = 'Wait for it...';
+let delay = Math.random()*3000+1500;
+startTime = null;
+setTimeout(() => {
+if(!document.getElementById('reactionText')) return;
+text.innerText = 'NOW! CLICK HERE!';
+text.onclick = () => {
+if(!startTime) {
+startTime = Date.now();
+text.innerText = 'Your reaction: '+(Date.now()-startTime)+'ms';
+}
+};
+text.style.cursor = 'pointer';
+startTime = Date.now();
+},delay);
+}
+
+
+function footballAnswer(correct) {
+document.getElementById('footballResult').innerText = correct ? 'Correct! COYG!' : 'Wrong! Try again.';
+}
+
+
+function closeGame() {
+document.getElementById('gameArea').style.display = 'none';
+}
+</script>
+</body>
+</html>
+
