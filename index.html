@@ -91,8 +91,19 @@ function startGame(name){
  football:"Football Manager Mini"
  }[name];
  statusBox.textContent="";
- ({slope, "2048":game2048,mines,breakout,invaders,flappy,doodle,chess,tower,football}[name])();
-}
+const games = {
+slope: slope,
+"2048": game2048,
+mines: mines,
+breakout: breakout,
+invaders: invaders,
+flappy: flappy,
+doodle: doodle,
+chess: chess,
+tower: tower,
+football: football
+};
+games[name]();
 function canvasGame(w,h){
  content.innerHTML='<canvas id="screen" width="'+w+'" height="'+h+'"></canvas>';
  return document.getElementById("screen").getContext("2d");
