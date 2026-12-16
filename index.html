@@ -115,84 +115,292 @@ document.getElementById('search').value = '';
 
 function play(game) {
 let area = document.getElementById('gameArea');
-let title = document.getElementById('gameTitle');
-let content = document.getElementById('gameContent');
-area.style.display = 'block';
-content.innerHTML = '';
+let title = document.getElementById('gameTitle
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameHub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10111b;color:white;font-family:Arial}
+header{padding:22px 7%;background:#191b29;font-size:26px;font-weight:bold;color:#9288ff}
+.hero{text-align:center;padding:45px 15px}
+h1{font-size:38px}
+input{padding:14px;width:90%;max-width:450px;border-radius:10px;border:0;background:#292b40;color:white;font-size:16px;margin:5px}
+.categories{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:15px}
+button{padding:12px 17px;border:0;border-radius:8px;background:#383653;color:white;cursor:pointer;margin:4px;font-size:15px}
+button:hover{background:#7468ef}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;padding:25px 7%}
+.card{background:#1c1e2d;padding:22px;border-radius:14px;cursor:pointer;border:1px solid #303246}
+.card:hover{border-color:#9288ff;transform:translateY(-3px)}
+.thumb{font-size:45px}
+.card p{color:#aaa}
+#gameArea{display:none;text-align:center;margin:20px 7%;padding:30px 15px;background:#1c1e2d;border-radius:15px}
+#gameArea button{background:#7468ef}
+#gameArea input{max-width:300px}
+#gameContent{line-height:1.7}
+#reactionBox{margin:20px auto;padding:35px;background:#39394c;border-radius:12px;max-width:400px;cursor:pointer}
+#board{display:grid;grid-template-columns:repeat(3,85px);justify-content:center;gap:5px}
+.cell{height:85px;font-size:30px}
+#memory{display:grid;grid-template-columns:repeat(4,65px);justify-content:center;gap:8px}
+.tile{height:65px;font-size:24px}
+#snakeCanvas{background:#080b13;max-width:100%}
+footer{text-align:center;padding:30px;color:#888}
+</style>
+</head>
+<body>
+<header>GameHub</header>
 
 
-if(game === 'click') {
-title.innerText = 'Click Challenge';
-clicks = 0;
-content.innerHTML = '<h3 id="score">Clicks: 0</h3><button id="clicker">CLICK ME!</button><p>Get as many clicks as possible!</p>';
-document.getElementById('clicker').onclick = () => {
-clicks++;
-document.getElementById('score').innerText = 'Clicks: '+clicks;
-};
+<section class="hero">
+<h1>Find your next game.</h1>
+<p>Discover something fun to play.</p>
+<input id="search" placeholder="Search games..." oninput="filterGames()">
+</section>
+
+
+<div class="categories">
+<button onclick="showCategory('All')">All</button>
+<button onclick="showCategory('Arcade')">Arcade</button>
+<button onclick="showCategory('Puzzle')">Puzzle</button>
+<button onclick="showCategory('Sports')">Sports</button>
+</div>
+
+
+<h2 style="padding-left:7%">All games</h2>
+<section class="games" id="games">
+
+
+<div class="card" data-category="Arcade" onclick="play('click')"><div class="thumb">🎯</div><h3>Click Challenge</h3><p>Click as fast as you can.</p></div>
+
+
+<div class="card" data-category="Puzzle" onclick="play('guess')"><div class="thumb">🔢</div><h3>Number Guess</h3><p>Find the secret number.</p></div>
+
+
+<div class="card" data-category="Arcade" onclick="play('reaction')"><div class="thumb">⚡</div><h3>Reaction Test</h3><p>Test your reaction speed.</p></div>
+
+
+<div class="card" data-category="Sports" onclick="play('football')"><div class="thumb">⚽</div><h3>Football Quiz</h3><p>Test your football knowledge.</p></div>
+
+
+<div class="card" data-category="Arcade" onclick="play('rps')"><div class="thumb">✊</div><h3>Rock Paper Scissors</h3><p>Beat the computer.</p></div>
+
+
+<div class="card" data-category="Puzzle" onclick="play('ttt')"><div class="thumb">❌</div><h3>Tic Tac Toe</h3><p>Play against a friend.</p></div>
+
+
+<div class="card" data-category="Arcade" onclick="play('memory')"><div class="thumb">🧠</div><h3>Memory Match</h3><p>Find matching pairs.</p></div>
+
+
+<div class="card" data-category="Arcade" onclick="play('typing')"><div class="thumb">⌨️</div><h3>Typing Speed</h3><p>Test your typing.</p></div>
+
+
+<div class="card" data-category="Arcade" onclick="play('snake')"><div class="thumb">🐍</div><h3>Snake</h3><p>Collect food and grow.</p></div>
+
+
+<div class="card" data-category="Puzzle" onclick="play('math')"><div class="thumb">➗</div><h3>Math Challenge</h3><p>Answer quick questions.</p></div>
+
+
+</section>
+
+
+<section id="gameArea">
+<h2 id="gameTitle"></h2>
+<div id="gameContent"></div>
+<br>
+<button onclick="closeGame()">Back to games</button>
+</section>
+
+
+<footer>GameHub © 2026</footer>
+
+
+<script>
+let secret,clicks=0,reactionTimer,reactionStart,reactionState='idle';
+let tttBoard=[],tttTurn='X';
+let memoryCards=[],memoryOpen=[],memoryMatches=0;
+let snakeTimer,snake=[],food={},direction={x:1,y:0},nextDirection={x:1,y:0},snakeScore=0;
+let typingStart,typingWord='javascript';
+let mathAnswer;
+
+
+function filterGames(){
+let q=search.value.toLowerCase();
+document.querySelectorAll('.card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'':'none');
 }
-
-
-if(game === 'guess') {
-secret = Math.floor(Math.random()*10)+1;
-title.innerText = 'Number Guess';
-content.innerHTML = '<p>Guess a number from 1 to 10</p><input id="guessInput" type="number" min="1" max="10"><button onclick="checkGuess()">Guess</button><p id="guessResult"></p>';
+function showCategory(cat){
+search.value='';
+document.querySelectorAll('.card').forEach(c=>c.style.display=cat==='All'||c.dataset.category===cat?'':'none');
 }
-
-
-if(game === 'reaction') {
-title.innerText = 'Reaction Test';
-content.innerHTML = '<p id="reactionText">Press start and wait for green!</p><button onclick="startReaction()">Start</button>';
+function setup(title,html){
+gameTitle.innerText=title;
+gameContent.innerHTML=html;
+gameArea.style.display='block';
+gameArea.scrollIntoView({behavior:'smooth'});
 }
-
-
-if(game === 'football') {
-title.innerText = 'Football Quiz';
-content.innerHTML = '<h3>Which club plays at the Emirates Stadium?</h3><button onclick="footballAnswer(true)">Arsenal</button><button onclick="footballAnswer(false)">Chelsea</button><p id="footballResult"></p>';
+function play(g){
+clearTimeout(reactionTimer);clearInterval(snakeTimer);
+gameArea.style.display='block';
+if(g==='click'){
+clicks=0;
+setup('Click Challenge','<h3 id="score">Clicks: 0</h3><button id="clicker">CLICK ME!</button>');
+clicker.onclick=()=>score.innerText='Clicks: '+(++clicks);
 }
-
-
-area.scrollIntoView({behavior:'smooth'});
+if(g==='guess'){
+secret=Math.floor(Math.random()*10)+1;
+setup('Number Guess','<p>Guess from 1 to 10</p><input id="guessInput" type="number"><button onclick="checkGuess()">Guess</button><p id="guessResult"></p>');
 }
-
-
-function checkGuess() {
-let n = Number(document.getElementById('guessInput').value);
-let result = document.getElementById('guessResult');
-if(n === secret) result.innerText = 'Correct! You got it!';
-else if(n < 1 || n > 10) result.innerText = 'Choose a number from 1 to 10!';
-else result.innerText = n < secret ? 'Too low! Try again.' : 'Too high! Try again.';
+if(g==='reaction'){
+reactionState='idle';
+setup('Reaction Test','<p>Wait for the box to turn green, then click it!</p><div id="reactionBox" onclick="reactionClick()">Press START to begin</div><p id="reactionResult"></p><button onclick="startReaction()">START</button>');
 }
-
-
-function startReaction() {
-let text = document.getElementById('reactionText');
-text.innerText = 'Wait for it...';
-let delay = Math.random()*3000+1500;
-startTime = null;
-setTimeout(() => {
-if(!document.getElementById('reactionText')) return;
-text.innerText = 'NOW! CLICK HERE!';
-text.onclick = () => {
-if(!startTime) {
-startTime = Date.now();
-text.innerText = 'Your reaction: '+(Date.now()-startTime)+'ms';
+if(g==='football'){
+setup('Football Quiz','<h3>Which club plays at the Emirates Stadium?</h3><button onclick="footballAnswer(true)">Arsenal</button><button onclick="footballAnswer(false)">Chelsea</button><p id="footballResult"></p>');
 }
-};
-text.style.cursor = 'pointer';
-startTime = Date.now();
-},delay);
+if(g==='rps'){
+setup('Rock Paper Scissors','<p>Choose your move!</p><button onclick="rps(0)">✊ Rock</button><button onclick="rps(1)">✋ Paper</button><button onclick="rps(2)">✌️ Scissors</button><h3 id="rpsResult"></h3>');
 }
-
-
-function footballAnswer(correct) {
-document.getElementById('footballResult').innerText = correct ? 'Correct! COYG!' : 'Wrong! Try again.';
+if(g==='ttt'){
+tttBoard=Array(9).fill('');tttTurn='X';
+setup('Tic Tac Toe','<div id="board">'+tttBoard.map((_,i)=>'<button class="cell" onclick="ttt('+i+')"></button>').join('')+'</div><p id="tttResult">X goes first</p><button onclick="play(\'ttt\')">Restart</button>');
 }
-
-
-function closeGame() {
-document.getElementById('gameArea').style.display = 'none';
+if(g==='memory'){
+memoryCards=['🍎','🍌','🍇','🍉','🍎','🍌','🍇','🍉'].sort(()=>Math.random()-.5);
+memoryOpen=[];memoryMatches=0;
+setup('Memory Match','<div id="memory">'+memoryCards.map((_,i)=>'<button class="tile" onclick="flip('+i+')" id="tile'+i+'">?</button>').join('')+'</div><p id="memoryResult">Find all 4 pairs!</p>');
+}
+if(g==='typing'){
+typingWord=['javascript','football','computer','challenge','website'][Math.floor(Math.random()*5)];
+setup('Typing Speed','<p>Type this word as fast as possible:</p><h2>'+typingWord+'</h2><input id="typingInput" autocomplete="off"><button onclick="checkTyping()">Submit</button><p id="typingResult"></p>');
+typingStart=Date.now();
+}
+if(g==='snake'){
+snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+direction={x:1,y:0};nextDirection={x:1,y:0};snakeScore=0;
+food={x:15,y:10};
+setup('Snake','<p>Use arrow keys to move. On mobile use the buttons below.</p><canvas id="snakeCanvas" width="300" height="300"></canvas><p id="snakeScore">Score: 0</p><div><button onclick="snakeDir(0,-1)">↑</button><br><button onclick="snakeDir(-1,0)">←</button><button onclick="snakeDir(0,1)">↓</button><button onclick="snakeDir(1,0)">→</button></div><button onclick="play(\'snake\')">Restart</button>');
+drawSnake();snakeTimer=setInterval(moveSnake,140);
+}
+if(g==='math'){
+newMath();
+}
+}
+function checkGuess(){
+let n=Number(guessInput.value);
+guessResult.innerText=n===secret?'Correct! You got it!':n<secret?'Too low! Try again.':'Too high! Try again.';
+}
+function startReaction(){
+clearTimeout(reactionTimer);
+reactionState='waiting';
+reactionBox.style.background='#9b3535';
+reactionBox.innerText='Wait for green...';
+reactionResult.innerText='';
+reactionTimer=setTimeout(()=>{
+if(reactionState!=='waiting')return;
+reactionState='ready';
+reactionStart=performance.now();
+reactionBox.style.background='#168c50';
+reactionBox.innerText='CLICK NOW!';
+},1500+Math.random()*3000);
+}
+function reactionClick(){
+if(reactionState==='waiting'){
+clearTimeout(reactionTimer);reactionState='idle';
+reactionBox.innerText='Too early! Try again.';
+reactionBox.style.background='#9b3535';
+}else if(reactionState==='ready'){
+let time=Math.round(performance.now()-reactionStart);
+reactionState='done';
+reactionBox.innerText='Your time: '+time+' ms';
+reactionBox.style.background='#39394c';
+}
+}
+function footballAnswer(ok){footballResult.innerText=ok?'Correct! COYG!':'Wrong! Try again.';}
+function rps(p){
+let c=Math.floor(Math.random()*3);
+let names=['Rock','Paper','Scissors'];
+let result=p===c?'Draw!':(p-c+3)%3===1?'You win!':'Computer wins!';
+rpsResult.innerText='You: '+names[p]+' | Computer: '+names[c]+' | '+result;
+}
+function ttt(i){
+if(tttBoard[i]||tttResult.innerText.includes('wins')||tttResult.innerText==='Draw!')return;
+tttBoard[i]=tttTurn;
+let cells=document.querySelectorAll('.cell');
+cells[i].innerText=tttTurn;
+let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+if(wins.some(w=>w.every(n=>tttBoard[n]===tttTurn))){tttResult.innerText=tttTurn+' wins!';return;}
+if(tttBoard.every(Boolean)){tttResult.innerText='Draw!';return;}
+tttTurn=tttTurn==='X'?'O':'X';
+tttResult.innerText=tttTurn+' goes next';
+}
+function flip(i){
+if(memoryOpen.includes(i)||memoryOpen.length===2)return;
+memoryOpen.push(i);
+document.getElementById('tile'+i).innerText=memoryCards[i];
+if(memoryOpen.length===2){
+let [a,b]=memoryOpen;
+if(memoryCards[a]===memoryCards[b]){
+memoryMatches++;memoryOpen=[];
+memoryResult.innerText=memoryMatches===4?'You won!':'Matches: '+memoryMatches+'/4';
+}else{
+setTimeout(()=>{
+document.getElementById('tile'+a).innerText='?';
+document.getElementById('tile'+b).innerText='?';
+memoryOpen=[];
+},750);
+}
+}
+}
+function checkTyping(){
+let elapsed=((Date.now()-typingStart)/1000).toFixed(2);
+typingResult.innerText=typingInput.value===typingWord?'Correct! Time: '+elapsed+' seconds':'Not quite. Try again!';
+}
+function newMath(){
+let a=Math.floor(Math.random()*12)+1,b=Math.floor(Math.random()*12)+1;
+mathAnswer=a+b;
+setup('Math Challenge','<h2>'+a+' + '+b+' = ?</h2><input id="mathInput" type="number"><button onclick="checkMath()">Submit</button><p id="mathResult"></p><button onclick="newMath()">Next question</button>');
+}
+function checkMath(){mathResult.innerText=Number(mathInput.value)===mathAnswer?'Correct!':'Try again!';}
+function snakeDir(x,y){if(x!==-direction.x||y!==-direction.y)nextDirection={x,y};}
+document.addEventListener('keydown',e=>{
+let dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+if(dirs[e.key]&&gameTitle.innerText==='Snake'){
+e.preventDefault();snakeDir(...dirs[e.key]);
+}
+});
+function drawSnake(){
+let c=document.getElementById('snakeCanvas'),ctx=c.getContext('2d');
+ctx.fillStyle='#080b13';ctx.fillRect(0,0,300,300);
+ctx.fillStyle='#f2bd48';ctx.fillRect(food.x*15,food.y*15,15,15);
+ctx.fillStyle='#64d99a';
+snake.forEach(s=>ctx.fillRect(s.x*15,s.y*15,14,14));
+}
+function moveSnake(){
+direction=nextDirection;
+let head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};
+if(head.x<0||head.x>=20||head.y<0||head.y>=20||snake.some(s=>s.x===head.x&&s.y===head.y)){
+clearInterval(snakeTimer);snakeScore=snakeScore;
+snakeScoreElement();return;
+}
+snake.unshift(head);
+if(head.x===food.x&&head.y===food.y){
+snakeScore++;food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
+}else snake.pop();
+drawSnake();snakeScoreElement();
+}
+function snakeScoreElement(){
+let p=document.getElementById('snakeScore');
+if(p)p.innerText='Score: '+snakeScore+(snakeTimer?'':' | Game over! Press Restart');
+}
+function closeGame(){
+clearTimeout(reactionTimer);clearInterval(snakeTimer);
+gameArea.style.display='none';
 }
 </script>
 </body>
 </html>
+
 
