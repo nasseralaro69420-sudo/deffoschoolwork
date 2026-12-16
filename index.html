@@ -292,32 +292,46 @@ function doodle(){
 }
 
 
-/* CHESS: simplified two-player board */
-function draw(){
- const pieces={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟",K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙"};
 
- content.innerHTML=`
- <div class="info">Two player chess • ${turn==="w"?"White":"Black"}'s turn</div>
- <div style="display:grid;grid-template-columns:repeat(8,1fr);max-width:400px;margin:12px auto">
- ${board.map((row,r)=>row.map((v,col)=>`
- <button style="margin:0;padding:0;border-radius:0;aspect-ratio:1;background:${(r+col)%2?'#71859c':'#e3d7b9'};color:#111;font-size:clamp(18px,5vw,30px)"
- onclick="window.chessClick(${r},${col})">
- ${selected&&selected[0]===r&&selected[1]===col?"🟨":pieces[v]||""}
- </button>
- `).join("")).join("")}
- </div>
- <p>Choose a piece, then a destination square.</p>`;
-}
- window.chessClick=(r,col)=>{
- let v=board[r][col];
- if(!selected){if(v==="."||(turn==="w"?v===v.toLowerCase():v===v.toUpperCase()))return;selected=[r,col]}
- else{
- let [a,b]=selected;
- if(board[r][col]!=="."&&(turn==="w"?board[r][col]===board[r][col].toUpperCase():board[r][col]===board[r][col].toLowerCase())){selected=[r,col];draw();return}
- board[r][col]=board[a][b];board[a][b]=".";turn=turn==="w"?"b":"w";selected=null;
+/* CHESS: simplified two-player board */
+function chess(){
+ let board=["rnbqkbnr","pppppppp","........","........","........","........","PPPPPPPP","RNBQKBNR"].map(r=>r.split(""));
+ let selected=null,turn="w";
+
+ function draw(){
+  const pieces={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟",K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙"};
+
+  content.innerHTML=`
+  <div class="info">Two player chess • ${turn==="w"?"White":"Black"}'s turn</div>
+  <div style="display:grid;grid-template-columns:repeat(8,1fr);max-width:400px;margin:12px auto">
+  ${board.map((row,r)=>row.map((v,col)=>`
+  <button style="margin:0;padding:0;border-radius:0;aspect-ratio:1;background:${(r+col)%2?'#71859c':'#e3d7b9'};color:#111;font-size:clamp(18px,5vw,30px)"
+  onclick="window.chessClick(${r},${col})">
+  ${selected&&selected[0]===r&&selected[1]===col?"🟨":pieces[v]||""}
+  </button>
+  `).join("")).join("")}
+  </div>
+  <p>Choose a piece, then a destination square.</p>`;
  }
- draw();
+
+ window.chessClick=(r,col)=>{
+  let v=board[r][col];
+  if(!selected){
+   if(v==="."||(turn==="w"?v===v.toLowerCase():v===v.toUpperCase()))return;
+   selected=[r,col];
+  }else{
+   let [a,b]=selected;
+   if(board[r][col]!=="."&&(turn==="w"?board[r][col]===board[r][col].toUpperCase():board[r][col]===board[r][col].toLowerCase())){
+    selected=[r,col];draw();return;
+   }
+   board[r][col]=board[a][b];
+   board[a][b]=".";
+   turn=turn==="w"?"b":"w";
+   selected=null;
+  }
+  draw();
  };
+
  cleanup=()=>delete window.chessClick;
  draw();
  statusBox.textContent="Basic board only. Full chess rules and check detection aren't included yet.";
